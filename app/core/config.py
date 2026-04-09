@@ -30,6 +30,10 @@ class Settings(BaseSettings):
         default="postgresql+asyncpg://postgres:postgres@localhost:5432/enterprise_db",
         alias="POSTGRES_DSN",
     )
+    mysql_dsn: str = Field(
+        default="mysql+aiomysql://mysql:mysql@localhost:3306/enterprise_db",
+        alias="MYSQL_DSN",
+    )
     oracle_dsn: str = Field(
         default="oracle+oracledb://system:oracle@localhost:1521/?service_name=FREEPDB1",
         alias="ORACLE_DSN",
@@ -63,10 +67,30 @@ class Settings(BaseSettings):
         alias="CACHE_EXCLUDE_PATHS",
     )
 
+    create_db_schema_on_startup: bool = Field(default=True, alias="CREATE_DB_SCHEMA_ON_STARTUP")
+    seed_dummy_data_on_startup: bool = Field(default=True, alias="SEED_DUMMY_DATA_ON_STARTUP")
+
+    parquet_cache_enabled: bool = Field(default=False, alias="PARQUET_CACHE_ENABLED")
+    parquet_cache_dir: str = Field(default=".cache/parquet", alias="PARQUET_CACHE_DIR")
+    parquet_cache_ttl_seconds: int = Field(default=60, alias="PARQUET_CACHE_TTL_SECONDS")
+
+    sql_query_logging_enabled: bool = Field(default=False, alias="SQL_QUERY_LOGGING_ENABLED")
+    sql_query_logging_level: str = Field(default="INFO", alias="SQL_QUERY_LOGGING_LEVEL")
+
+    s3_enabled: bool = Field(default=False, alias="S3_ENABLED")
+    s3_region_name: str = Field(default="us-east-1", alias="S3_REGION_NAME")
+    s3_endpoint_url: str = Field(default="", alias="S3_ENDPOINT_URL")
+    s3_access_key_id: str = Field(default="", alias="S3_ACCESS_KEY_ID")
+    s3_secret_access_key: str = Field(default="", alias="S3_SECRET_ACCESS_KEY")
+    s3_bucket_name: str = Field(default="", alias="S3_BUCKET_NAME")
+
     rate_limit_enabled: bool = Field(default=True, alias="RATE_LIMIT_ENABLED")
     rate_limit_requests: int = Field(default=120, alias="RATE_LIMIT_REQUESTS")
     rate_limit_window_seconds: int = Field(default=60, alias="RATE_LIMIT_WINDOW_SECONDS")
-    rate_limit_exempt_paths: str = Field(default="/docs,/openapi.json", alias="RATE_LIMIT_EXEMPT_PATHS")
+    rate_limit_exempt_paths: str = Field(
+        default="/docs,/openapi.json,/livez,/readyz",
+        alias="RATE_LIMIT_EXEMPT_PATHS",
+    )
 
     auth_provider: str = Field(default="custom_jwt", alias="AUTH_PROVIDER")
     auth_fallback_user_id: int = Field(default=1, alias="AUTH_FALLBACK_USER_ID")

@@ -3,6 +3,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from starlette import status
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from app.api.v1.router import api_router
@@ -12,7 +13,7 @@ from app.core.redis import close_redis, init_redis
 from app.core.telemetry import setup_telemetry
 from app.db.base import Base
 from app.db.seed import seed_dummy_data
-from app.db.session import mongodb_client, oracle_engine, postgres_engine, postgres_session_factory
+from app.db.session import mongodb_client, mysql_engine, oracle_engine, postgres_engine, postgres_session_factory
 from app.middleware.cache import ResponseCacheMiddleware
 from app.middleware.rate_limit import RateLimitMiddleware
 from app.middleware.request_context import RequestContextMiddleware
@@ -28,10 +29,11 @@ async def lifespan(_: FastAPI):
 
     await init_redis()
 
-    if not settings.skip_startup_db:
+    if not settings.skip_startup_db and settings.create_db_schema_on_startup:
         async with postgres_engine.begin() as connection:
             await connection.run_sync(Base.metadata.create_all)
 
+    if not settings.skip_startup_db and settings.seed_dummy_data_on_startup:
         async with postgres_session_factory() as session:
             await seed_dummy_data(session)
 
@@ -68,7 +70,18 @@ app.add_middleware(
 
 app.include_router(api_router, prefix=settings.api_v1_prefix)
 
-setup_telemetry(app, settings, postgres_engine, oracle_engine)
+setup_telemetry(app, settings, postgres_engine, oracle_engine, mysql_engine)
+
+
+@app.get("/livez", tags=["k8s"], status_code=status.HTTP_204_NO_CONTENT)
+async def livez() -> None:
+    return None
+
+
+@app.get("/readyz", tags=["k8s"])
+async def readyz() -> dict[str, str]:
+    # Keep this fast; optional deep dependency checks live under /api/v1/health
+    return {"status": "ready"}
 
 
 @app.get("/", tags=["root"])

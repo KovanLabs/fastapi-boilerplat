@@ -16,7 +16,7 @@ logger = logging.getLogger(__name__)
 _telemetry_initialized = False
 
 
-def setup_telemetry(app: FastAPI, settings: Settings, postgres_engine, oracle_engine) -> None:
+def setup_telemetry(app: FastAPI, settings: Settings, postgres_engine, oracle_engine, mysql_engine=None) -> None:
     global _telemetry_initialized
     if not settings.otel_enabled:
         logger.info("OpenTelemetry is disabled")
@@ -37,6 +37,8 @@ def setup_telemetry(app: FastAPI, settings: Settings, postgres_engine, oracle_en
 
     FastAPIInstrumentor.instrument_app(app)
     SQLAlchemyInstrumentor().instrument(engine=postgres_engine.sync_engine)
+    if mysql_engine is not None:
+        SQLAlchemyInstrumentor().instrument(engine=mysql_engine.sync_engine)
     SQLAlchemyInstrumentor().instrument(engine=oracle_engine)
     PymongoInstrumentor().instrument()
     _telemetry_initialized = True

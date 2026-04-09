@@ -1,0 +1,36 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: fastapi-config
+data:
+  APP_ENV: "production"
+  LOG_LEVEL: "INFO"
+  LOG_JSON: "true"
+
+  OTEL_ENABLED: "true"
+  OTEL_SERVICE_NAME: "enterprise-fastapi-boilerplate"
+
+  # Datadog Agent OTLP/HTTP (set DD_AGENT_HOST from the node IP)
+  OTEL_EXPORTER_OTLP_ENDPOINT: "http://$(DD_AGENT_HOST):4318"
+
+  # Kubernetes probes
+  RATE_LIMIT_EXEMPT_PATHS: "/docs,/openapi.json,/livez,/readyz"
+
+  # Production safety
+  CREATE_DB_SCHEMA_ON_STARTUP: "false"
+  SEED_DUMMY_DATA_ON_STARTUP: "false"
+
+  # Optional: verbose SQL query timing logs
+  SQL_QUERY_LOGGING_ENABLED: "false"
+  SQL_QUERY_LOGGING_LEVEL: "INFO"
+
+  # Optional: parquet cache (use only with PVC/EFS if you need persistence)
+  PARQUET_CACHE_ENABLED: "false"
+  PARQUET_CACHE_DIR: "/cache/parquet"
+  PARQUET_CACHE_TTL_SECONDS: "60"
+
+  # S3 (IRSA recommended; leave access keys empty)
+  S3_ENABLED: "true"
+  S3_REGION_NAME: "us-east-1"
+  S3_ENDPOINT_URL: ""
+

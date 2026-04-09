@@ -14,7 +14,8 @@ Services:
 - Oracle XE (Oracle Free) on `1521`
 - MongoDB on `27017`
 - Redis on `6379`
-- OpenTelemetry Collector on `4318` (HTTP), `4317` (gRPC)
+- Datadog Agent OTLP/HTTP receiver on `4318` (when `DD_API_KEY` is set)
+- OpenTelemetry Collector on `4318` (HTTP), `4317` (gRPC) (optional)
 - API on `8000`
 
 ## Local Development

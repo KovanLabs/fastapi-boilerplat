@@ -6,6 +6,8 @@ from collections.abc import Awaitable, Callable
 from fastapi import Request, Response
 from starlette.middleware.base import BaseHTTPMiddleware
 
+from app.core.request_context import reset_request_id, set_request_id
+
 logger = logging.getLogger(__name__)
 
 
@@ -17,8 +19,12 @@ class RequestContextMiddleware(BaseHTTPMiddleware):
     ) -> Response:
         request_id = request.headers.get("x-request-id") or str(uuid.uuid4())
         start = time.perf_counter()
+        token = set_request_id(request_id)
 
-        response = await call_next(request)
+        try:
+            response = await call_next(request)
+        finally:
+            reset_request_id(token)
 
         elapsed_ms = (time.perf_counter() - start) * 1000
         response.headers["x-request-id"] = request_id

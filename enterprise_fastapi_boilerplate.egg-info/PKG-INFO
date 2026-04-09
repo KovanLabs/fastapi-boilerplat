@@ -13,6 +13,7 @@ Requires-Dist: sqlalchemy>=2.0.32
 Requires-Dist: greenlet>=3.0.3
 Requires-Dist: asyncpg>=0.29.0
 Requires-Dist: psycopg2-binary>=2.9.9
+Requires-Dist: aiomysql>=0.2.0
 Requires-Dist: oracledb>=2.3.0
 Requires-Dist: motor>=3.5.0
 Requires-Dist: redis>=5.0.8
@@ -44,6 +45,7 @@ Configuration-first FastAPI boilerplate for enterprise APIs with multi-database 
 - FastAPI + Pydantic v2
 - SQLAlchemy ORM with dedicated engines
   - PostgreSQL async engine
+  - MySQL async engine
   - Oracle dedicated engine
 - MongoDB async client (Motor)
 - Redis-backed caching + rate limiting middleware (in-memory fallback)
@@ -149,6 +151,7 @@ curl -s http://localhost:8000/api/v1/auth/provider
 
 - `GET /api/v1/health`
 - `GET /api/v1/health/postgres`
+- `GET /api/v1/health/mysql`
 - `GET /api/v1/health/oracle`
 - `GET /api/v1/health/mongodb`
 - `GET /api/v1/health/redis`

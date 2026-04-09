@@ -18,6 +18,24 @@ services:
       timeout: 5s
       retries: 10
 
+  mysql:
+    image: mysql:8.4
+    container_name: fastapi_mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: enterprise_db
+      MYSQL_USER: mysql
+      MYSQL_PASSWORD: mysql
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -proot --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+
   oracle:
     image: gvenzl/oracle-free:23-slim
     container_name: fastapi_oracle
@@ -69,6 +87,18 @@ services:
       - "4317:4317"
       - "4318:4318"
 
+  datadog-agent:
+    image: gcr.io/datadoghq/agent:latest
+    container_name: fastapi_datadog_agent
+    environment:
+      DD_API_KEY: ${DD_API_KEY:-}
+      DD_SITE: ${DD_SITE:-datadoghq.com}
+      DD_APM_ENABLED: "true"
+      DD_OTLP_CONFIG_RECEIVER_PROTOCOLS_HTTP_ENDPOINT: "0.0.0.0:4318"
+      DD_LOGS_ENABLED: "false"
+    ports:
+      - "4318:4318"
+
   api:
     build:
       context: .
@@ -77,21 +107,31 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+      mysql:
+        condition: service_healthy
       oracle:
         condition: service_healthy
       mongodb:
         condition: service_healthy
       redis:
         condition: service_healthy
-      otel-collector:
+      datadog-agent:
         condition: service_started
     env_file:
       - .env.example
+    environment:
+      POSTGRES_DSN: postgresql+asyncpg://postgres:postgres@postgres:5432/enterprise_db
+      MYSQL_DSN: mysql+aiomysql://mysql:mysql@mysql:3306/enterprise_db
+      ORACLE_DSN: oracle+oracledb://system:oracle@oracle:1521/?service_name=FREEPDB1
+      MONGODB_DSN: mongodb://mongodb:27017
+      REDIS_URL: redis://redis:6379/0
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://datadog-agent:4318
     ports:
       - "8000:8000"
     command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
 
 volumes:
   postgres_data:
+  mysql_data:
   oracle_data:
   mongo_data:
